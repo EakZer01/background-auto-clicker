@@ -4,7 +4,7 @@
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         xmlns:conv="clr-namespace:BackgroundAutoClicker.Converters"
         xmlns:enums="clr-namespace:BackgroundAutoClicker.Enums"
-        Title="Background Auto Clicker"
+        Title="{Binding WindowTitle}"
         Width="1060" Height="720"
         MinWidth="900" MinHeight="600"
         Background="{StaticResource Brush.Background}"
@@ -289,6 +289,9 @@
                     <TextBlock Style="{StaticResource LabelText}" Text="Started:" />
                     <TextBlock Text="{Binding StartedAtText}" />
                 </StackPanel>
+                <TextBlock Grid.Column="5" VerticalAlignment="Center" Margin="12,0,0,0"
+                           Style="{StaticResource MutedText}" FontSize="11"
+                           Text="{Binding AppVersion, StringFormat=v{0}}" />
             </Grid>
         </Border>
     </Grid>

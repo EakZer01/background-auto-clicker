@@ -345,6 +345,21 @@ namespace BackgroundAutoClicker.ViewModels
             }
         }
 
+        /// <summary>Application version from the assembly (single source: csproj &lt;Version&gt;).</summary>
+        public string AppVersion
+        {
+            get
+            {
+                Version version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+                return version == null ? "?" : version.ToString(3);
+            }
+        }
+
+        public string WindowTitle
+        {
+            get { return "Background Auto Clicker  v" + AppVersion; }
+        }
+
         public string HotkeyHelpText
         {
             get
