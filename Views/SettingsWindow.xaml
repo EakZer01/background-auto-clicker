@@ -1,0 +1,63 @@
+<Window x:Class="BackgroundAutoClicker.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings"
+        Width="380" SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource Brush.Background}"
+        ShowInTaskbar="False">
+
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="150" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid.Resources>
+            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="Margin" Value="0,0,0,8" />
+            </Style>
+        </Grid.Resources>
+
+        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource MutedText}"
+                   Margin="0,0,0,10" TextWrapping="Wrap"
+                   Text="Global hotkeys. Use WPF key names such as F6, F7, A, NumPad5." />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource LabelText}" Text="Start:" />
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding StartHotkey, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource LabelText}" Text="Stop:" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding StopHotkey, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource LabelText}" Text="Capture position:" />
+        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding CaptureHotkey, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource LabelText}" Text="Pause / Resume:" />
+        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding PauseResumeHotkey, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource LabelText}" Text="Emergency stop:" />
+        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding EmergencyStopHotkey, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="6" Grid.ColumnSpan="2"
+                   Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap"
+                   Text="{Binding ErrorMessage}" Margin="0,0,0,8" />
+
+        <StackPanel Grid.Row="7" Grid.ColumnSpan="2"
+                    Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="OK" Style="{StaticResource AccentButton}" MinWidth="80"
+                    Click="OnOkClick" IsDefault="True" />
+            <Button Content="Cancel" MinWidth="80" Margin="6,0,0,0" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

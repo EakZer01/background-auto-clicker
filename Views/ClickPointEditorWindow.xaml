@@ -1,0 +1,102 @@
+<Window x:Class="BackgroundAutoClicker.Views.ClickPointEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        xmlns:enums="clr-namespace:BackgroundAutoClicker.Enums"
+        Title="Click Point"
+        Width="380" SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource Brush.Background}"
+        ShowInTaskbar="False">
+
+    <Window.Resources>
+        <ObjectDataProvider x:Key="MouseButtonValues"
+                            ObjectType="{x:Type sys:Enum}"
+                            MethodName="GetValues">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="enums:MouseButtonType" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+        <ObjectDataProvider x:Key="ClickActionValues"
+                            ObjectType="{x:Type sys:Enum}"
+                            MethodName="GetValues">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="enums:ClickActionType" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="130" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid.Resources>
+            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="Margin" Value="0,0,0,8" />
+            </Style>
+            <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                <Setter Property="Margin" Value="0,0,0,8" />
+                <Setter Property="Height" Value="28" />
+            </Style>
+        </Grid.Resources>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource LabelText}" Text="Name:" />
+        <TextBox Grid.Row="0" Grid.Column="1"
+                 Text="{Binding Name, ValidatesOnDataErrors=True, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource LabelText}" Text="X (client):" />
+        <TextBox Grid.Row="1" Grid.Column="1"
+                 Text="{Binding X, ValidatesOnDataErrors=True, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource LabelText}" Text="Y (client):" />
+        <TextBox Grid.Row="2" Grid.Column="1"
+                 Text="{Binding Y, ValidatesOnDataErrors=True, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource LabelText}" Text="Button:" />
+        <ComboBox Grid.Row="3" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource MouseButtonValues}}"
+                  SelectedItem="{Binding Button}" />
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource LabelText}" Text="Action:" />
+        <ComboBox Grid.Row="4" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource ClickActionValues}}"
+                  SelectedItem="{Binding Action}" />
+
+        <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource LabelText}" Text="Repeat count:" />
+        <TextBox Grid.Row="5" Grid.Column="1"
+                 Text="{Binding RepeatCount, ValidatesOnDataErrors=True, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="6" Grid.Column="0" Style="{StaticResource LabelText}" Text="Delay before (ms):" />
+        <TextBox Grid.Row="6" Grid.Column="1"
+                 Text="{Binding DelayBeforeMilliseconds, ValidatesOnDataErrors=True, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="7" Grid.Column="0" Style="{StaticResource LabelText}" Text="Delay after (ms):" />
+        <TextBox Grid.Row="7" Grid.Column="1"
+                 Text="{Binding DelayAfterMilliseconds, ValidatesOnDataErrors=True, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="8" Grid.Column="0" Style="{StaticResource LabelText}" Text="Enabled:" />
+        <CheckBox Grid.Row="8" Grid.Column="1" Margin="0,0,0,8" IsChecked="{Binding IsEnabled}" />
+
+        <StackPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button Content="OK" Style="{StaticResource AccentButton}" MinWidth="80"
+                    Click="OnOkClick" IsDefault="True" />
+            <Button Content="Cancel" MinWidth="80" Margin="6,0,0,0" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

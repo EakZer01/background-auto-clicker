@@ -1,0 +1,52 @@
+{
+  "ProfileName": "Notepad Demo",
+  "WindowTitle": "Untitled - Notepad",
+  "ProcessName": "notepad",
+  "ClickMode": 0,
+  "LoopEnabled": true,
+  "RestoreMousePosition": true,
+  "UseRandomDelay": true,
+  "MinimumDelayMilliseconds": 50,
+  "MaximumDelayMilliseconds": 200,
+  "ClickPoints": [
+    {
+      "Id": 1,
+      "Order": 1,
+      "Name": "Menu area",
+      "X": 40,
+      "Y": 10,
+      "DelayBeforeMilliseconds": 500,
+      "DelayAfterMilliseconds": 250,
+      "RepeatCount": 1,
+      "Button": 0,
+      "Action": 0,
+      "IsEnabled": true
+    },
+    {
+      "Id": 2,
+      "Order": 2,
+      "Name": "Text area double click",
+      "X": 200,
+      "Y": 150,
+      "DelayBeforeMilliseconds": 300,
+      "DelayAfterMilliseconds": 1000,
+      "RepeatCount": 2,
+      "Button": 0,
+      "Action": 1,
+      "IsEnabled": true
+    },
+    {
+      "Id": 3,
+      "Order": 3,
+      "Name": "Right click (disabled)",
+      "X": 250,
+      "Y": 200,
+      "DelayBeforeMilliseconds": 0,
+      "DelayAfterMilliseconds": 500,
+      "RepeatCount": 1,
+      "Button": 1,
+      "Action": 0,
+      "IsEnabled": false
+    }
+  ]
+}
