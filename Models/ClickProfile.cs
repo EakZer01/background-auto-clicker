@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BackgroundAutoClicker.Enums;
 
@@ -20,6 +21,7 @@ namespace BackgroundAutoClicker.Models
             UseRandomDelay = false;
             MinimumDelayMilliseconds = 50;
             MaximumDelayMilliseconds = 150;
+            UseRelativeCoordinates = true;
             ClickPoints = new List<ClickPoint>();
         }
 
@@ -44,7 +46,43 @@ namespace BackgroundAutoClicker.Models
 
         public int MaximumDelayMilliseconds { get; set; }
 
+        /// <summary>
+        /// When true, click points are scaled to the target's current client size
+        /// relative to the reference size recorded when they were captured, so the
+        /// same points keep working after the window is resized.
+        /// </summary>
+        public bool UseRelativeCoordinates { get; set; }
+
+        /// <summary>Client width the points were captured at (0 = not recorded, no scaling).</summary>
+        public int ReferenceClientWidth { get; set; }
+
+        /// <summary>Client height the points were captured at (0 = not recorded, no scaling).</summary>
+        public int ReferenceClientHeight { get; set; }
+
         public List<ClickPoint> ClickPoints { get; set; }
+
+        [Newtonsoft.Json.JsonIgnore]
+        public bool HasReferenceSize
+        {
+            get { return ReferenceClientWidth > 0 && ReferenceClientHeight > 0; }
+        }
+
+        /// <summary>
+        /// Converts a stored point (in reference-size space) to the target's
+        /// current client size. Returns the point unchanged when scaling is off
+        /// or no reference size was recorded.
+        /// </summary>
+        public void ScalePoint(int storedX, int storedY, int currentWidth, int currentHeight, out int scaledX, out int scaledY)
+        {
+            if (!UseRelativeCoordinates || !HasReferenceSize || currentWidth <= 0 || currentHeight <= 0)
+            {
+                scaledX = storedX;
+                scaledY = storedY;
+                return;
+            }
+            scaledX = (int)Math.Round((double)storedX * currentWidth / ReferenceClientWidth);
+            scaledY = (int)Math.Round((double)storedY * currentHeight / ReferenceClientHeight);
+        }
 
         /// <summary>
         /// Fixes null collections and invalid ranges after deserialization so a damaged
@@ -78,6 +116,14 @@ namespace BackgroundAutoClicker.Models
             {
                 MaximumDelayMilliseconds = MinimumDelayMilliseconds;
             }
+            if (ReferenceClientWidth < 0)
+            {
+                ReferenceClientWidth = 0;
+            }
+            if (ReferenceClientHeight < 0)
+            {
+                ReferenceClientHeight = 0;
+            }
 
             // Re-normalize ordering: unique, 1-based, stable.
             ClickPoints.Sort((a, b) => a.Order.CompareTo(b.Order));
@@ -108,6 +154,9 @@ namespace BackgroundAutoClicker.Models
                 UseRandomDelay = UseRandomDelay,
                 MinimumDelayMilliseconds = MinimumDelayMilliseconds,
                 MaximumDelayMilliseconds = MaximumDelayMilliseconds,
+                UseRelativeCoordinates = UseRelativeCoordinates,
+                ReferenceClientWidth = ReferenceClientWidth,
+                ReferenceClientHeight = ReferenceClientHeight,
                 ClickPoints = new List<ClickPoint>()
             };
             foreach (ClickPoint point in ClickPoints)

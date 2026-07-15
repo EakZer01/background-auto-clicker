@@ -221,6 +221,12 @@
                     <CheckBox Content="Restore Mouse Position"
                               IsChecked="{Binding RestoreMousePosition}"
                               IsEnabled="{Binding IsForegroundMode}" />
+                    <CheckBox Content="Scale to Window Size"
+                              IsChecked="{Binding UseRelativeCoordinates}"
+                              ToolTip="Points are remembered relative to the window size they were captured at, so resizing the target window keeps clicks on the same spot." />
+                    <TextBlock Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                               FontSize="11" Margin="0,0,8,0"
+                               Text="{Binding ReferenceSizeText}" />
                     <Button Content="Settings..." Command="{Binding OpenSettingsCommand}" />
                 </WrapPanel>
                 <TextBlock Margin="0,6,0,0" Style="{StaticResource MutedText}"

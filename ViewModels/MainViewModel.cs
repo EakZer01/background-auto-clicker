@@ -247,6 +247,32 @@ namespace BackgroundAutoClicker.ViewModels
             }
         }
 
+        public bool UseRelativeCoordinates
+        {
+            get { return _currentProfile.UseRelativeCoordinates; }
+            set
+            {
+                if (_currentProfile.UseRelativeCoordinates != value)
+                {
+                    _currentProfile.UseRelativeCoordinates = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged("ReferenceSizeText");
+                }
+            }
+        }
+
+        public string ReferenceSizeText
+        {
+            get
+            {
+                if (!_currentProfile.UseRelativeCoordinates || !_currentProfile.HasReferenceSize)
+                {
+                    return string.Empty;
+                }
+                return "Ref: " + _currentProfile.ReferenceClientWidth + "x" + _currentProfile.ReferenceClientHeight;
+            }
+        }
+
         // ================= Click points =================
 
         public ClickPointViewModel SelectedPoint
@@ -692,6 +718,8 @@ namespace BackgroundAutoClicker.ViewModels
             RaisePropertyChanged("UseRandomDelay");
             RaisePropertyChanged("MinimumDelayMilliseconds");
             RaisePropertyChanged("MaximumDelayMilliseconds");
+            RaisePropertyChanged("UseRelativeCoordinates");
+            RaisePropertyChanged("ReferenceSizeText");
             UpdateCommandStates();
         }
 
@@ -757,6 +785,26 @@ namespace BackgroundAutoClicker.ViewModels
             {
                 StatusMessage = "The cursor is outside the target window's client area. Move it over the target and try again.";
                 return;
+            }
+
+            // Relative mode: record the reference client size on the first capture,
+            // and store every captured point in reference-size space so points stay
+            // consistent even if the window is resized between captures.
+            int currentWidth;
+            int currentHeight;
+            if (_currentProfile.UseRelativeCoordinates &&
+                _windowService.TryGetClientSize(_selectedWindow.Handle, out currentWidth, out currentHeight) &&
+                currentWidth > 0 && currentHeight > 0)
+            {
+                if (!_currentProfile.HasReferenceSize)
+                {
+                    _currentProfile.ReferenceClientWidth = currentWidth;
+                    _currentProfile.ReferenceClientHeight = currentHeight;
+                    RaisePropertyChanged("ReferenceSizeText");
+                    _logger.Info("Reference client size recorded: " + currentWidth + "x" + currentHeight);
+                }
+                clientX = (int)Math.Round((double)clientX * _currentProfile.ReferenceClientWidth / currentWidth);
+                clientY = (int)Math.Round((double)clientY * _currentProfile.ReferenceClientHeight / currentHeight);
             }
 
             ClickPoint point = new ClickPoint
@@ -868,6 +916,11 @@ namespace BackgroundAutoClicker.ViewModels
             _currentProfile.ClickPoints.Clear();
             ClickPoints.Clear();
             SelectedPoint = null;
+
+            // A fresh point set gets a fresh reference size on the next capture.
+            _currentProfile.ReferenceClientWidth = 0;
+            _currentProfile.ReferenceClientHeight = 0;
+            RaisePropertyChanged("ReferenceSizeText");
             UpdateCommandStates();
         }
 
@@ -937,6 +990,22 @@ namespace BackgroundAutoClicker.ViewModels
                 return "There is no enabled click point. Add or enable at least one point.";
             }
 
+            int width;
+            int height;
+            _windowService.TryGetClientSize(_selectedWindow.Handle, out width, out height);
+
+            // Relative mode with manually entered points only: lock the current
+            // client size as the reference on first start, so later resizes scale
+            // relative to the size the user typed the coordinates for.
+            if (_currentProfile.UseRelativeCoordinates && !_currentProfile.HasReferenceSize &&
+                width > 0 && height > 0)
+            {
+                _currentProfile.ReferenceClientWidth = width;
+                _currentProfile.ReferenceClientHeight = height;
+                RaisePropertyChanged("ReferenceSizeText");
+                _logger.Info("Reference client size recorded at start: " + width + "x" + height);
+            }
+
             foreach (ClickPointViewModel point in enabled)
             {
                 string modelError = point.Model.ValidationError;
@@ -944,12 +1013,13 @@ namespace BackgroundAutoClicker.ViewModels
                 {
                     return "Point '" + point.Name + "': " + modelError;
                 }
-                if (!_windowService.IsPointInsideClientArea(_selectedWindow.Handle, point.X, point.Y))
+
+                int scaledX;
+                int scaledY;
+                _currentProfile.ScalePoint(point.X, point.Y, width, height, out scaledX, out scaledY);
+                if (!_windowService.IsPointInsideClientArea(_selectedWindow.Handle, scaledX, scaledY))
                 {
-                    int width;
-                    int height;
-                    _windowService.TryGetClientSize(_selectedWindow.Handle, out width, out height);
-                    return "Point '" + point.Name + "' (" + point.X + ", " + point.Y +
+                    return "Point '" + point.Name + "' (" + scaledX + ", " + scaledY +
                         ") is outside the target's client area (" + width + " x " + height + ").";
                 }
             }

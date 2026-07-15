@@ -12,7 +12,7 @@
     <Prefer32Bit>false</Prefer32Bit>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Company>Personal</Company>
     <Product>Background Auto Clicker</Product>
     <Description>Background auto clicker for personal automation on Windows.</Description>

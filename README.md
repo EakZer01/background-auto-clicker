@@ -17,6 +17,9 @@ Built with **C# 7.3 / WPF / .NET Framework 4.8 / MVVM / Newtonsoft.Json / Window
   before/after delays, repeat count, per-point enable/disable, and ordering
 - Coordinates are stored as **client coordinates** of the target window (not screen coordinates),
   so clicks stay accurate even after the window is moved
+- **Scale to Window Size** (relative coordinates): points remember the client size they were
+  captured at and are rescaled proportionally at click time, so clicks stay on the same spot
+  even after the target window is resized
 - **Background mode** — sends window messages (`PostMessage`) without moving the real cursor;
   the target window does not need to be in the foreground
 - **Foreground mode** — uses `SendInput`, with an option to restore the original cursor position
@@ -94,6 +97,12 @@ Or double-click the `.exe` directly. Requires .NET Framework 4.8 (preinstalled o
 
 - Choose the **Mode** (Background / Foreground) and tick **Loop** to repeat forever
 - Tick **Random Delay** and set Min/Max (ms) to add a random delay on top of fixed delays
+- **Scale to Window Size** (on by default): the first capture (or first Start, for manually
+  entered points) records the target's client size as the reference (shown as `Ref: WxH`).
+  From then on, points are rescaled proportionally whenever the window size changes —
+  resize the game window freely and clicks stay on the same UI element.
+  Note: this assumes the target scales its content with the window (games and emulators do;
+  regular apps that reflow their layout instead do not). **Clear All** resets the reference size.
 - Press **Start** (or F6). Per-point sequence:
   `wait Delay Before → click per Button/Action × Repeat → wait Delay After → next point`
 - **Pause/Resume** = F9, **Stop** = F7, **Emergency Stop** = F11

@@ -252,14 +252,22 @@ namespace BackgroundAutoClicker.Services
                             await WaitWhilePausedAsync(targetHandle, token).ConfigureAwait(false);
 
                             EnsureTargetAlive(targetHandle);
-                            if (!_windowService.IsPointInsideClientArea(targetHandle, point.X, point.Y))
+
+                            // Scale from the reference client size (recorded at capture
+                            // time) to the target's current client size, so points keep
+                            // working after the window is resized.
+                            int clickX;
+                            int clickY;
+                            GetScaledPoint(profile, point, targetHandle, out clickX, out clickY);
+
+                            if (!_windowService.IsPointInsideClientArea(targetHandle, clickX, clickY))
                             {
                                 throw new InvalidOperationException(
-                                    "Point '" + point.Name + "' (" + point.X + ", " + point.Y +
+                                    "Point '" + point.Name + "' (" + clickX + ", " + clickY +
                                     ") is outside the target window's client area.");
                             }
 
-                            clickService.Click(targetHandle, point.X, point.Y, point.Button, point.Action);
+                            clickService.Click(targetHandle, clickX, clickY, point.Button, point.Action);
                             Interlocked.Increment(ref _totalClicks);
                             RaiseProgress(point.Name);
 
@@ -345,6 +353,21 @@ namespace BackgroundAutoClicker.Services
                     elapsed = 0;
                     EnsureTargetAlive(targetHandle);
                 }
+            }
+        }
+
+        private void GetScaledPoint(ClickProfile profile, ClickPoint point, IntPtr targetHandle, out int x, out int y)
+        {
+            int currentWidth;
+            int currentHeight;
+            if (_windowService.TryGetClientSize(targetHandle, out currentWidth, out currentHeight))
+            {
+                profile.ScalePoint(point.X, point.Y, currentWidth, currentHeight, out x, out y);
+            }
+            else
+            {
+                x = point.X;
+                y = point.Y;
             }
         }
 
